@@ -1,0 +1,27 @@
+# Dependencies and builds
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Model weights are fetched by scripts/fetch-models.sh, never committed
+public/web/
+public/models/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Phase 0 measurement output contains participant gaze data — never commit
+out/
+*.gaze.json
+*.gaze.csv
+
+# OS and editor state
+.DS_Store
+.idea/
+.vscode/
+*.swp

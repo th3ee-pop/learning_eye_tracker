@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Phase 0 — 网页眼动精度验证</title>
+    <style>
+      :root { color-scheme: dark; }
+      body {
+        margin: 0;
+        padding: 32px;
+        background: #0d0d0f;
+        color: #e7e7ea;
+        font: 15px/1.6 system-ui, -apple-system, "PingFang SC", sans-serif;
+      }
+      main { max-width: 860px; margin: 0 auto; }
+      h1 { font-size: 22px; margin: 0 0 4px; }
+      .sub { color: #8a8a93; margin: 0 0 28px; }
+      section {
+        border: 1px solid #26262c;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 20px;
+      }
+      section h2 { font-size: 15px; margin: 0 0 12px; color: #a5a5ae; font-weight: 600; }
+      button {
+        padding: 9px 18px;
+        font: inherit;
+        border: 0;
+        border-radius: 8px;
+        background: #2f2f37;
+        color: #e7e7ea;
+        cursor: pointer;
+      }
+      button:hover:not(:disabled) { background: #3c3c46; }
+      button.primary { background: #4ade80; color: #06371c; font-weight: 600; }
+      button:disabled { opacity: 0.4; cursor: not-allowed; }
+      .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+      #status { color: #8a8a93; margin-top: 12px; font-variant-numeric: tabular-nums; }
+      video { width: 260px; border-radius: 8px; background: #000; transform: scaleX(-1); }
+      table { width: 100%; border-collapse: collapse; margin-top: 16px; font-variant-numeric: tabular-nums; }
+      th, td { text-align: right; padding: 7px 10px; border-bottom: 1px solid #23232a; }
+      th:first-child, td:first-child { text-align: left; }
+      th { color: #8a8a93; font-weight: 600; }
+      .verdict { padding: 12px 16px; border-radius: 8px; font-weight: 600; }
+      .verdict.pass { background: rgba(74, 222, 128, 0.14); color: #6ee7a0; }
+      .verdict.fail { background: rgba(248, 113, 113, 0.14); color: #f8a0a0; }
+      dl.meta { display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; margin: 16px 0 0; }
+      dl.meta dt { color: #8a8a93; }
+      dl.meta dd { margin: 0; font-variant-numeric: tabular-nums; }
+      .notice {
+        border-left: 3px solid #f5b942;
+        background: rgba(245, 185, 66, 0.08);
+        padding: 12px 16px;
+        border-radius: 0 8px 8px 0;
+        color: #d8c9a5;
+      }
+      code { background: #1c1c22; padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Phase 0 — 网页眼动精度验证</h1>
+      <p class="sub">
+        目的：在真实设备上测出可信的误差数字，用来决定 AOI 粒度与是否继续自研。
+      </p>
+
+      <section class="notice">
+        <strong>知情同意</strong>：本页会请求访问你的摄像头。所有画面仅在本机浏览器内处理，
+        <strong>不会上传任何图像或视频</strong>；只有注视坐标会留在本机内存中，由你手动导出。
+        随时可点「停止」结束并清除。
+      </section>
+
+      <section>
+        <h2>1 · 测量几何（虚拟下巴托）</h2>
+        <p style="margin-top: 0; color: #8a8a93">
+          先用银行卡标定 px/cm，再用盲点法测观看距离。没有这一步，误差就只能用 px 表示，无法换算成视角度数，也无法跨设备比较。
+        </p>
+        <div class="row">
+          <button id="btn-chinrest" class="primary">开始测量</button>
+          <span id="geometry-readout" style="color: #8a8a93"></span>
+        </div>
+      </section>
+
+      <section>
+        <h2>2 · 启动摄像头与模型</h2>
+        <div class="row">
+          <video id="webcam" autoplay playsinline muted></video>
+          <div>
+            <div class="row">
+              <button id="btn-start" disabled>启动</button>
+              <button id="btn-stop" disabled>停止</button>
+            </div>
+            <div id="status">等待几何测量完成</div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>3 · 校准与验证</h2>
+        <div class="row">
+          <button id="btn-calibrate" disabled>9 点校准</button>
+          <button id="btn-validate" disabled>精度验证（独立点位）</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>4 · 结果</h2>
+        <div id="report" style="color: #8a8a93">尚无数据。</div>
+        <div class="row" style="margin-top: 16px">
+          <button id="btn-csv" disabled>导出 CSV（汇总）</button>
+          <button id="btn-json" disabled>导出 JSON（含原始样本）</button>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
